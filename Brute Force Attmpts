@@ -1,0 +1,17 @@
+import re #imports regular expression library allowing to search patterns within text
+from colletions import Counter #imports tracking tool for how many times something occurs
+
+failed_attempts = Counter() #empty store for IP addresses and their failed logins
+
+with open("/var/log/secure", "r") as file: #opens RHEL auth log in read-only
+    for line in file: #reads through log file one line at a time
+        if "Failed password" in line: #determine if there is a failed auth attempt
+            match = re.search(r"from (\S+) port", line) #searches log entry for pattern containing source IP
+
+            if match: #checks match
+                ip = match.group(1) #extracts IP and assigns it to the variable ip
+                failed_attempts[ip] += 1 # increases the failed auth count for that one IP
+
+for ip, count in failed_attempts.most_common(): #iterates through the ip addresses and their counts
+    if count >= 5: #checks if an IP has at least 5 failed attempts
+        print(f"ALERT: {ip} - {count} failed attempts") #display an alert with the IP and number of failures
