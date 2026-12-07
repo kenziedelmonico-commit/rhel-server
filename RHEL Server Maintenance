@@ -1,0 +1,24 @@
+#I was not the one to initially create the server that this file pertains to so I am trying to get stable footing of how it was configured and get it into compliance with company policy. IP addresses or identifying information will be redacted.
+
+#Checking if SSH is enabled:
+
+sudo systemctl status sshd
+#status is active (running)
+#This opened a rabbit hole, there were logs present showing invalid users from outside of our network attempting to connect to our server...
+
+#checking which users have SSH access
+sudo sshd -T | grep -Ei 'allowusers|allowgroups|denyusers|denygroups|permitrootlogin' 
+#nobody has access....
+
+#check who's successfully connected:
+sudo journalctl -u sshd | grep "Accepted"
+# none...
+
+#Checking the config directly
+sudo cat /etc/ssh/sshd_config
+#configurations allow ssh, time to go deeper into the rabbit hole.
+
+#Find what accounts exist
+getent pass | grep -E '/bin/bash$|/bin/sh$'
+
+#testing an admin account via putty that allegedly has access... 
