@@ -1,0 +1,7 @@
+#Identifying failed SSH authentication attempts
+log_file = "/var/log/secure"
+
+with open(log_file, "r") as file: #open() opens the log file, "r" opens the file in read-only, with automatically closes the file when finished
+    for line in file: #iterates through each log entry
+        if "Failed password" in line: #checking for a specific string
+            print (line.strip()) #strip() removes surrounding whitespace
